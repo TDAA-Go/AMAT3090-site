@@ -1,90 +1,156 @@
-.PHONY: all build pdfs course-pdfs pages styles assets check-site serve serve-only clean watch help
+.PHONY: all build pdfs course-pdfs pages styles assets check-site serve serve-only compile-tests dump-solutions sync-chamber clean watch help
 
 TYPST ?= typst
 SITE_DIR := _site
 PDF_DIR := $(SITE_DIR)/pdfs
 ASSET_DIR := $(SITE_DIR)/assets
+TEST_OUT_DIR := output/tests
 FIG_MAIN_SRC := .github/templates/assets/fig-main.svg
 
 COURSE_SOURCE_DIR ?= tests/fixtures/course
-COURSE_SOURCE_ROOT := $(abspath $(COURSE_SOURCE_DIR))
-TUTOR_SKILL_SRC := $(shell [ -f "$(COURSE_SOURCE_ROOT)/.claude/skills/tutor/SKILL.md" ] && echo "$(COURSE_SOURCE_ROOT)/.claude/skills/tutor/SKILL.md" || echo "tests/fixtures/course/.claude/skills/tutor/SKILL.md")
+COURSE_SOURCE_ROOT = $(shell python3 -c 'import os, sys; print(os.path.abspath(sys.argv[1]))' "$(COURSE_SOURCE_DIR)")
+COURSE_DOC_SLUGS := course-plan schedule syllabus
 
+HOST ?= 127.0.0.1
 PORT ?= 8000
 PORT_SCAN_LIMIT ?= 100
 SERVE_PORT = $(shell python3 scripts/find_free_port.py $(PORT) $(PORT_SCAN_LIMIT))
 
-COURSE_DOCS := $(shell find "$(COURSE_SOURCE_ROOT)/coursedesign" -maxdepth 1 -type f -name "*.typ" -print 2>/dev/null | sort -V)
-LEARNING_SHEETS := $(shell find "$(COURSE_SOURCE_ROOT)"/week* -maxdepth 1 -type f -name "*.learning-sheet.typ" -print 2>/dev/null | sort -V)
-
 all: build
 
-build: course-pdfs pdfs styles assets pages check-site
+# Run check_public_site_artifacts.py inside build's recipe so parallel `make -j`
+# always validates AFTER all PDFs, assets, and HTML pages finish generating.
+build: course-pdfs pdfs styles assets pages
+	@python3 scripts/check_public_site_artifacts.py "$(SITE_DIR)"
 	@echo "✅ Website built in $(SITE_DIR)/! Run 'make serve' to preview locally."
 
 $(SITE_DIR):
-	mkdir -p $(SITE_DIR)
+	mkdir -p "$(SITE_DIR)"
 
 $(PDF_DIR): $(SITE_DIR)
-	mkdir -p $(PDF_DIR)
+	mkdir -p "$(PDF_DIR)"
 
 $(ASSET_DIR): $(SITE_DIR)
-	mkdir -p $(ASSET_DIR)
+	mkdir -p "$(ASSET_DIR)"
+
+$(TEST_OUT_DIR):
+	mkdir -p "$(TEST_OUT_DIR)"
 
 course-pdfs: $(PDF_DIR)
-	@echo "📋 Compiling course overview documents to PDF..."
-	@for file in $(COURSE_DOCS); do \
-		basename=$$(basename "$$file" .typ); \
-		echo "  → $$file"; \
-		$(TYPST) compile --root "$(COURSE_SOURCE_ROOT)" "$$file" "$(PDF_DIR)/$${basename}.pdf" || exit $$?; \
+	@echo "📋 Compiling approved course overview documents to PDF..."
+	@root="$(COURSE_SOURCE_ROOT)"; \
+	for slug in $(COURSE_DOC_SLUGS); do \
+		file="$$root/coursedesign/$${slug}.typ"; \
+		rm -f "$(PDF_DIR)/$${slug}.pdf"; \
+		if [ -f "$$file" ]; then \
+			echo "  → $$file"; \
+			"$(TYPST)" compile --root "$$root" "$$file" "$(PDF_DIR)/$${slug}.pdf" || exit $$?; \
+		fi; \
 	done
 
 pdfs: $(PDF_DIR)
 	@echo "📄 Compiling weekly learning sheets to PDF..."
-	@for file in $(LEARNING_SHEETS); do \
-		dir=$$(dirname "$$file"); \
-		basename=$$(basename "$$file" .typ); \
-		week=$$(basename "$$dir"); \
+	@rm -f "$(PDF_DIR)"/week*.pdf
+	@root="$(COURSE_SOURCE_ROOT)"; \
+	for wdir in "$$root"/week*; do \
+		[ -d "$$wdir" ] || continue; \
+		week=$$(basename "$$wdir"); \
+		wnum=$${week#week}; \
+		case "$$wnum" in ''|*[!0-9]*) continue ;; esac; \
+		file="$$wdir/$${wnum}.learning-sheet.typ"; \
+		[ -f "$$file" ] || continue; \
 		echo "  → $$file"; \
-		$(TYPST) compile --root "$(COURSE_SOURCE_ROOT)" "$$file" "$(PDF_DIR)/$${week}-$${basename}.pdf" || exit $$?; \
+		"$(TYPST)" compile --root "$$root" "$$file" "$(PDF_DIR)/$${week}-$${wnum}.learning-sheet.pdf" || exit $$?; \
 	done
 
 styles: $(SITE_DIR)
 	@echo "🎨 Copying styles..."
-	cp .github/templates/styles.css $(SITE_DIR)/styles.css
+	cp .github/templates/styles.css "$(SITE_DIR)/styles.css"
 
 assets: $(ASSET_DIR) $(FIG_MAIN_SRC)
 	@echo "🖼️  Copying static assets..."
-	cp $(FIG_MAIN_SRC) $(ASSET_DIR)/fig-main.svg
+	cp "$(FIG_MAIN_SRC)" "$(ASSET_DIR)/fig-main.svg"
 
 pages: course-pdfs pdfs styles assets
 	@echo "🏠 Rendering HTML pages & viewers..."
-	@python3 scripts/render_site.py \
+	@root="$(COURSE_SOURCE_ROOT)"; \
+	tutor_src="$$root/.claude/skills/tutor/SKILL.md"; \
+	if [ ! -f "$$tutor_src" ] && [ -f "tests/fixtures/course/.claude/skills/tutor/SKILL.md" ]; then \
+		tutor_src="tests/fixtures/course/.claude/skills/tutor/SKILL.md"; \
+	fi; \
+	python3 scripts/render_site.py \
 		--templates .github/templates \
-		--course-root "$(COURSE_SOURCE_ROOT)" \
-		--site-dir "$(SITE_DIR)"
-	@python3 scripts/publish_tutor_skill.py "$(TUTOR_SKILL_SRC)" "$(SITE_DIR)/student-guide.html"
+		--course-root "$$root" \
+		--site-dir "$(SITE_DIR)"; \
+	python3 scripts/publish_tutor_skill.py "$$tutor_src" "$(SITE_DIR)/student-guide.html"
 
 check-site:
 	@python3 scripts/check_public_site_artifacts.py "$(SITE_DIR)"
 
-serve: build
-	@echo "🌐 Starting local server at http://localhost:$(SERVE_PORT)"
-	@echo "   Press Ctrl+C to stop"
-	@cd $(SITE_DIR) && python3 ../scripts/serve_nocache.py $(SERVE_PORT)
+# Closed-book weekly tests compile to output/tests/ (never inside _site/)
+compile-tests: $(TEST_OUT_DIR)
+	@echo "📝 Compiling closed-book weekly tests to $(TEST_OUT_DIR)/..."
+	@root="$(COURSE_SOURCE_ROOT)"; \
+	for wdir in "$$root"/week*; do \
+		[ -d "$$wdir" ] || continue; \
+		week=$$(basename "$$wdir"); \
+		wnum=$${week#week}; \
+		case "$$wnum" in ''|*[!0-9]*) continue ;; esac; \
+		file="$$wdir/$${wnum}.test.typ"; \
+		[ -f "$$file" ] || continue; \
+		echo "  → $$file"; \
+		"$(TYPST)" compile --root "$$root" "$$file" "$(TEST_OUT_DIR)/$${week}-$${wnum}.test.pdf" || exit $$?; \
+	done
 
-serve-only:
-	@echo "🌐 Starting local server at http://localhost:$(SERVE_PORT)"
+dump-solutions: $(TEST_OUT_DIR)
+	@echo "📝 Compiling weekly test answer keys to $(TEST_OUT_DIR)/..."
+	@root="$(COURSE_SOURCE_ROOT)"; \
+	for wdir in "$$root"/week*; do \
+		[ -d "$$wdir" ] || continue; \
+		week=$$(basename "$$wdir"); \
+		wnum=$${week#week}; \
+		case "$$wnum" in ''|*[!0-9]*) continue ;; esac; \
+		file="$$wdir/$${wnum}.test.typ"; \
+		[ -f "$$file" ] || continue; \
+		echo "  → $$file (solutions)"; \
+		"$(TYPST)" compile --root "$$root" --input hide-solution=false "$$file" "$(TEST_OUT_DIR)/$${week}-$${wnum}.test-solution.pdf" || exit $$?; \
+	done
+
+sync-chamber:
+	@./scripts/sync_cryochamber.sh
+
+serve: build
+	@echo "🌐 Starting local server at http://$(HOST):$(SERVE_PORT)"
 	@echo "   Press Ctrl+C to stop"
-	@cd $(SITE_DIR) && python3 ../scripts/serve_nocache.py $(SERVE_PORT)
+	@cd "$(SITE_DIR)" && python3 ../scripts/serve_nocache.py "$(SERVE_PORT)" "$(HOST)"
+
+serve-only: check-site
+	@echo "🌐 Starting local server at http://$(HOST):$(SERVE_PORT)"
+	@echo "   Press Ctrl+C to stop"
+	@cd "$(SITE_DIR)" && python3 ../scripts/serve_nocache.py "$(SERVE_PORT)" "$(HOST)"
 
 clean:
 	@echo "🧹 Cleaning build artifacts..."
-	rm -rf $(SITE_DIR)
+	rm -rf "$(SITE_DIR)" "$(TEST_OUT_DIR)"
+
+watch:
+	@command -v entr >/dev/null 2>&1 || { echo "Error: 'entr' is not installed." >&2; exit 1; }
+	@echo "👀 Watching for changes..."
+	@while true; do \
+		find . -name "*.typ" -o -name "*.html" -o -name "*.css" | grep -v "^./$(SITE_DIR)" | entr -d $(MAKE) build; \
+		status=$$?; \
+		[ "$$status" -eq 2 ] || exit "$$status"; \
+	done
 
 help:
-	@echo "AMAT 3090 Public Site Shell"
-	@echo "  make build COURSE_SOURCE_DIR=tests/fixtures/course"
-	@echo "  make build COURSE_SOURCE_DIR=vendor/course-source"
-	@echo "  make serve"
-	@echo "  make clean"
+	@echo "AMAT 3090: Quantum Computation — Build & Preview"
+	@echo ""
+	@echo "Usage:"
+	@echo "  make build            Build _site/ (course docs + Weeks 1-12 learning sheets + HTML)"
+	@echo "  make serve            Build and serve locally on loopback (http://127.0.0.1:8000)"
+	@echo "  make serve-only       Validate _site/ and serve without rebuilding"
+	@echo "  make compile-tests    Compile closed-book test PDFs to output/tests/"
+	@echo "  make dump-solutions   Compile test answer keys to output/tests/"
+	@echo "  make sync-chamber     Sync public materials mirror for Cryochamber (excludes tests)"
+	@echo "  make check-site       Verify _site/ contains zero private or test artifacts"
+	@echo "  make clean            Remove _site/ and output/tests/"

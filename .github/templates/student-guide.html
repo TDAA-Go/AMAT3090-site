@@ -58,12 +58,13 @@
       </div>
       <h1>Your AI tutor, <em>set up right</em>.</h1>
       <p class="hero-subtitle">
-        Each Friday session opens with a 30-minute closed-book test — no AI, no
-        notes — followed by 120 minutes of AI-assisted group learning and 20
-        minutes of discussion. Read the compact learning sheet yourself, talk
-        through hard concepts on the Cryochamber voice platform or simulate small
-        quantum systems with a coding agent, then solve the two exercise pages
-        unaided.
+        Each Friday session (Weeks 2–13; Week 1 uses the first slot for
+        orientation) opens with a 30-minute closed-book test — no AI, no notes —
+        followed by 120 minutes of AI-assisted group learning (final-exam
+        practice exercises in Week 13) and 20 minutes of discussion. Read the
+        compact learning sheet yourself, talk through hard concepts on the
+        Cryochamber voice platform or simulate small quantum systems with a
+        coding agent, then solve the two exercise pages unaided.
       </p>
     </section>
 
@@ -103,7 +104,7 @@
       </header>
       <p>
         When working in a chat model or coding agent, this instruction file asks
-        your AI to explain a small $2 \times 2$ or 1–2 qubit example first, wait
+        your AI to explain a small 2 &times; 2 or 1–2 qubit example first, wait
         for your own attempt on exercises, and check what you can compute by hand.
       </p>
       <p>
@@ -218,7 +219,7 @@
         <div class="callout-title">The 10-second self-check</div>
         <p style="margin-bottom:0;">
           After any voice call or AI session, ask yourself: <em>if I closed my
-          laptop right now, could I write down the $2 \times 2$ or $4 \times 4$
+          laptop right now, could I write down the 2 &times; 2 or 4 &times; 4
           calculation on paper?</em> If not, redo the step by hand immediately.
         </p>
       </div>
@@ -255,7 +256,7 @@ what Bennett uncomputation is doing physically. Keep it to 4 sentences.</code></
           <div class="step-content">
             <p>
               Have the tutor step through one gate at a time in the computational
-              basis $\{|00\rangle, |01\rangle, |10\rangle, |11\rangle\}$ and pause.
+              basis {|00&rang;, |01&rang;, |10&rang;, |11&rang;} and pause.
             </p>
 <pre><code>Walk me through applying (H ⊗ I), then CNOT, then (H ⊗ I) to |10⟩
 one gate at a time. After each gate, write the state and explain
@@ -296,7 +297,7 @@ on 2 qubits, and print how the state error scales when N doubles.</code></pre>
             <p>
               {{COURSE_CODE}} builds one continuous thread — Week 1's SVD rank
               becomes Week 7's MPS bond dimension and Week 8's partial trace;
-              Week 5's Trotter error meets Week 11–12's hardware $T_2$ gate error.
+              Week 5's Trotter error meets Week 11–12's hardware <i>T</i><sub>2</sub> gate error.
             </p>
 <pre><code>Summarize this Part's highlighted formula in one sentence I can
 recall closed-book, and explain how it connects back to SVD rank
@@ -308,13 +309,14 @@ or Pauli commutators from Week 1.</code></pre>
           <div class="step-title"><em>Sanity-check</em> the AI with unitarity, trace, and signs</div>
           <div class="step-content">
             <p>
-              LLMs routinely drop factors of $1/2$ in Bloch angles $\cos(\theta/2)$,
-              forget complex conjugation in $\langle u | v \rangle$, or flip relative
+              LLMs routinely drop factors of 1/2 in Bloch angles cos(<i>&theta;</i>/2),
+              forget complex conjugation in &lang;<i>u</i>|<i>v</i>&rang;, or flip relative
               phases. Force a concrete invariant check whenever an answer looks slick.
             </p>
-<pre><code>Check your derivation explicitly: verify ||ψ||² = 1, confirm U†U = I
-on the 2x2 matrix, and check whether Tr(ρ²) and probabilities sum to 1.
-If any check fails, show where the sign or factor of 2 went wrong.</code></pre>
+<pre><code>Check your derivation explicitly: verify ||ψ||² = 1 (or Tr(ρ) = 1
+and ρ ⪰ 0 for density matrices, checking Tr(ρ²) = 1 only when the
+state should be pure), confirm U†U = I on the 2x2 matrix, and check
+that Born probabilities sum to 1. Show any sign or factor-of-2 error.</code></pre>
           </div>
         </li>
       </ol>
@@ -335,9 +337,10 @@ If any check fails, show where the sign or factor of 2 went wrong.</code></pre>
               <strong>30 minutes</strong> for the closed-book weekly test on the
               previous week's sheet (Weeks 2–13; Week 1 uses this slot for
               orientation), <strong>120 minutes</strong> of AI-assisted group
-              learning using the new learning sheet, coding agents, and the
-              Cryochamber voice platform, and <strong>20 minutes</strong> of
-              whole-class discussion.
+              learning using the weekly learning sheet, coding agents, and the
+              Cryochamber voice platform (in Week 13, after Test 12, this block is
+              dedicated to final-exam practice exercises across Weeks 1–12), and
+              <strong>20 minutes</strong> of whole-class discussion and Q&amp;A.
             </p>
           </div>
         </details>
@@ -357,14 +360,17 @@ If any check fails, show where the sign or factor of 2 went wrong.</code></pre>
         </details>
 
         <details>
-          <summary>Are the voice calls on Cryochamber public to classmates?</summary>
+          <summary>How does privacy work on the Cryochamber voice link?</summary>
           <div class="faq-answer">
             <p>
-              No. The student link opens an isolated Discuss session: your voice
-              conversations and call history are private to your browser token and
-              are not broadcast to other students. You can also use the voice assistant
-              to leave anonymous or named feedback on confusing sections for the
-              instructor.
+              The link on this website opens a shared class Discuss room
+              (isolated from the instructor's private room chat and background
+              worker, but sharing one class visitor token, so saved call
+              summaries on the shared link are visible to other holders of that
+              class link). Treat the shared link like an open study table — do
+              not share personal details or grades on it. If you want a
+              personal invite link with strictly private call history, ask the
+              instructor for an individual visitor token.
             </p>
           </div>
         </details>
@@ -374,7 +380,8 @@ If any check fails, show where the sign or factor of 2 went wrong.</code></pre>
           <div class="faq-answer">
             <p>
               The learning sheet and {{TEXTBOOK_SHORT}} win every time. Chat models
-              often mix $e^{-i\theta Z/2}$ with $e^{+i\theta Z/2}$ or confuse ket/bra
+              often mix <i>e</i><sup>&minus;<i>i&theta;Z</i>/2</sup> with
+              <i>e</i><sup>+<i>i&theta;Z</i>/2</sup> or confuse ket/bra
               conjugation. All weekly tests are strictly aligned to the definitions,
               conventions, and scope of the weekly learning sheets.
             </p>

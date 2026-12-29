@@ -17,7 +17,7 @@ except ModuleNotFoundError:
 
 
 TITLE_RE = re.compile(r'^\s*title:\s*"([^"]*)"', re.MULTILINE)
-WEEK_PDF_RE = re.compile(r"^week(?P<num>\d+)-(?P<stem>.+)\.pdf$")
+WEEK_DIR_RE = re.compile(r"^week(?P<num>\d+)$")
 TOML_KV_RE = re.compile(r'^\s*([A-Za-z0-9_-]+)\s*=\s*(".*")\s*$')
 
 COURSE_DOCS = [
@@ -81,16 +81,51 @@ def extract_sheet_title(typ_path: Path) -> str:
     return match.group(1) if match and match.group(1) else "Learning Sheet"
 
 
+def discover_active_sheets(course_root: Path) -> list[tuple[int, Path]]:
+    sheets: list[tuple[int, Path]] = []
+    for wdir in course_root.iterdir():
+        if not wdir.is_dir():
+            continue
+        m = WEEK_DIR_RE.match(wdir.name)
+        if not m:
+            continue
+        num = int(m.group("num"))
+        typ_path = wdir / f"{num}.learning-sheet.typ"
+        if typ_path.is_file():
+            sheets.append((num, typ_path))
+    sheets.sort(key=lambda item: item[0])
+    return sheets
+
+
 def build_site(templates_dir: Path, course_root: Path, site_dir: Path) -> None:
     cfg_path = course_root / "config.toml"
     base_map = load_placeholders(cfg_path)
 
     pdf_dir = site_dir / "pdfs"
+    pdf_dir.mkdir(parents=True, exist_ok=True)
     viewer_tpl = (templates_dir / "viewer.html").read_text(encoding="utf-8")
 
-    # Clean stale generated viewer pages before regenerating
-    for old_html in site_dir.glob("week*-*.html"):
+    # Determine the exact allowlisted PDFs corresponding to current sources
+    expected_pdfs: set[str] = set()
+    for slug, _, _ in COURSE_DOCS:
+        if (course_root / "coursedesign" / f"{slug}.typ").is_file():
+            expected_pdfs.add(f"{slug}.pdf")
+
+    active_sheets = discover_active_sheets(course_root)
+    for num, _ in active_sheets:
+        expected_pdfs.add(f"week{num}-{num}.learning-sheet.pdf")
+
+    # Prune withdrawn or unapproved PDFs and stale viewer HTML pages
+    for existing_pdf in list(pdf_dir.glob("*.pdf")):
+        if existing_pdf.name not in expected_pdfs:
+            existing_pdf.unlink()
+
+    for old_html in list(site_dir.glob("week*-*.html")):
         old_html.unlink()
+    for slug, _, _ in COURSE_DOCS:
+        stale_doc_html = site_dir / f"{slug}.html"
+        if f"{slug}.pdf" not in expected_pdfs and stale_doc_html.exists():
+            stale_doc_html.unlink()
 
     # 1. Course overview PDF viewers (syllabus, schedule, course-plan)
     for slug, badge, doc_title in COURSE_DOCS:
@@ -106,25 +141,18 @@ def build_site(templates_dir: Path, course_root: Path, site_dir: Path) -> None:
                 encoding="utf-8",
             )
 
-    # 2. Weekly learning-sheet PDF viewers
+    # 2. Weekly learning-sheet PDF viewers (strictly matching active sources)
     pages: list[dict[str, str]] = []
-    week_pdfs = sorted(
-        pdf_dir.glob("week*-*.learning-sheet.pdf"),
-        key=lambda p: int(WEEK_PDF_RE.match(p.name).group("num")) if WEEK_PDF_RE.match(p.name) else 0,
-    )
-    for pdf_path in week_pdfs:
-        m = WEEK_PDF_RE.match(pdf_path.name)
-        if not m:
+    for num, typ_path in active_sheets:
+        filename_no_ext = f"week{num}-{num}.learning-sheet"
+        pdf_path = pdf_dir / f"{filename_no_ext}.pdf"
+        if not pdf_path.is_file():
             continue
-        week_num = m.group("num")
-        filename_no_ext = pdf_path.stem
-        typ_candidates = sorted((course_root / f"week{week_num}").glob("*.learning-sheet.typ"))
-        raw_title = extract_sheet_title(typ_candidates[0]) if typ_candidates else "Learning Sheet"
-
+        raw_title = extract_sheet_title(typ_path)
         viewer_name = f"{filename_no_ext}.html"
         mapping = {
             **base_map,
-            "{{WEEK}}": f"Week {week_num}",
+            "{{WEEK}}": f"Week {num}",
             "{{TITLE}}": html.escape(raw_title),
             "{{FILENAME}}": filename_no_ext,
         }
@@ -136,8 +164,8 @@ def build_site(templates_dir: Path, course_root: Path, site_dir: Path) -> None:
             {
                 "file": viewer_name,
                 "pdf": pdf_path.name,
-                "week": f"Week {week_num}",
-                "weekNum": week_num,
+                "week": f"Week {num}",
+                "weekNum": str(num),
                 "title": html.escape(raw_title),
             }
         )

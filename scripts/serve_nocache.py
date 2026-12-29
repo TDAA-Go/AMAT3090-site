@@ -1,20 +1,16 @@
-"""Static file server for local previews that disables caching.
+"""Static file server for local previews that disables caching and binds to loopback."""
 
-python3 -m http.server sends Last-Modified but no Cache-Control, so Chrome
-heuristically caches the playground's ES modules — after a rebuild an open tab
-keeps running stale (or mixed old/new) JavaScript until a hard refresh.
-Serving everything with no-store makes every reload pick up the latest build.
-"""
 import http.server
 import sys
 
 
 class NoCacheHandler(http.server.SimpleHTTPRequestHandler):
-    def end_headers(self):
+    def end_headers(self) -> None:
         self.send_header("Cache-Control", "no-store")
         super().end_headers()
 
 
 if __name__ == "__main__":
     port = int(sys.argv[1]) if len(sys.argv) > 1 else 8000
-    http.server.ThreadingHTTPServer(("", port), NoCacheHandler).serve_forever()
+    host = sys.argv[2] if len(sys.argv) > 2 else "127.0.0.1"
+    http.server.ThreadingHTTPServer((host, port), NoCacheHandler).serve_forever()
