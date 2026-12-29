@@ -26,34 +26,12 @@ jobs:
       - name: Checkout public site
         uses: actions/checkout@v4
 
-      - name: Checkout private course source (SSH deploy key)
-        if: ${{ secrets.COURSE_SOURCE_SSH_KEY != '' }}
+      - name: Checkout private course source
         uses: actions/checkout@v4
         with:
           repository: GiggleLiu/AMAT3090
           path: ${{ env.COURSE_SOURCE_DIR }}
           ssh-key: ${{ secrets.COURSE_SOURCE_SSH_KEY }}
-          sparse-checkout-cone-mode: false
-          sparse-checkout: |
-            /config.toml
-            /config.typ
-            /.claude/skills/tutor/SKILL.md
-            /templates/learning-sheet.typ
-            /templates/qviz.typ
-            /week*/**.learning-sheet.typ
-            /coursedesign/course-plan.typ
-            /coursedesign/schedule.typ
-            /coursedesign/syllabus.typ
-            /coursedesign/session-schedule.json
-            /.github/templates/
-
-      - name: Checkout private course source (token fallback)
-        if: ${{ secrets.COURSE_SOURCE_SSH_KEY == '' }}
-        uses: actions/checkout@v4
-        with:
-          repository: GiggleLiu/AMAT3090
-          path: ${{ env.COURSE_SOURCE_DIR }}
-          token: ${{ secrets.COURSE_SOURCE_TOKEN }}
           sparse-checkout-cone-mode: false
           sparse-checkout: |
             /config.toml
