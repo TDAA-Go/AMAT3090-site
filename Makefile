@@ -8,7 +8,7 @@ FIG_MAIN_SRC := .github/templates/assets/fig-main.svg
 
 COURSE_SOURCE_DIR ?= tests/fixtures/course
 COURSE_SOURCE_ROOT := $(abspath $(COURSE_SOURCE_DIR))
-TUTOR_SKILL_SRC := $(COURSE_SOURCE_ROOT)/.claude/skills/tutor/SKILL.md
+TUTOR_SKILL_SRC := $(shell [ -f "$(COURSE_SOURCE_ROOT)/.claude/skills/tutor/SKILL.md" ] && echo "$(COURSE_SOURCE_ROOT)/.claude/skills/tutor/SKILL.md" || echo "tests/fixtures/course/.claude/skills/tutor/SKILL.md")
 
 PORT ?= 8000
 PORT_SCAN_LIMIT ?= 100
