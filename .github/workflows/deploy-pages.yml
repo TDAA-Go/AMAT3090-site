@@ -1,0 +1,111 @@
+name: Deploy Course Site to GitHub Pages
+
+on:
+  schedule:
+    - cron: '17 */6 * * *'
+  repository_dispatch:
+    types: [course-materials-updated]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+env:
+  COURSE_SOURCE_DIR: vendor/course-source
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout public site
+        uses: actions/checkout@v4
+
+      - name: Checkout private course source (SSH deploy key)
+        if: ${{ secrets.COURSE_SOURCE_SSH_KEY != '' }}
+        uses: actions/checkout@v4
+        with:
+          repository: GiggleLiu/AMAT3090
+          path: ${{ env.COURSE_SOURCE_DIR }}
+          ssh-key: ${{ secrets.COURSE_SOURCE_SSH_KEY }}
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /config.toml
+            /config.typ
+            /.claude/skills/tutor/SKILL.md
+            /templates/learning-sheet.typ
+            /templates/qviz.typ
+            /week*/**.learning-sheet.typ
+            /coursedesign/course-plan.typ
+            /coursedesign/schedule.typ
+            /coursedesign/syllabus.typ
+            /coursedesign/session-schedule.json
+            /.github/templates/
+
+      - name: Checkout private course source (token fallback)
+        if: ${{ secrets.COURSE_SOURCE_SSH_KEY == '' }}
+        uses: actions/checkout@v4
+        with:
+          repository: GiggleLiu/AMAT3090
+          path: ${{ env.COURSE_SOURCE_DIR }}
+          token: ${{ secrets.COURSE_SOURCE_TOKEN }}
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /config.toml
+            /config.typ
+            /.claude/skills/tutor/SKILL.md
+            /templates/learning-sheet.typ
+            /templates/qviz.typ
+            /week*/**.learning-sheet.typ
+            /coursedesign/course-plan.typ
+            /coursedesign/schedule.typ
+            /coursedesign/syllabus.typ
+            /coursedesign/session-schedule.json
+            /.github/templates/
+
+      - name: Sync latest site templates from course source
+        run: |
+          if [ -d "$COURSE_SOURCE_DIR/.github/templates" ]; then
+            cp -r "$COURSE_SOURCE_DIR/.github/templates/." .github/templates/
+          fi
+
+      - name: Setup Typst
+        uses: typst-community/setup-typst@v4
+        with:
+          typst-version: v0.15.1
+
+      - name: Install CJK fonts
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes --no-install-recommends fonts-noto-cjk
+          typst fonts | grep -F "Noto Serif CJK SC"
+
+      - name: Build public site
+        run: make build COURSE_SOURCE_DIR="$COURSE_SOURCE_DIR"
+
+      - name: Check public artifact
+        run: python3 scripts/check_public_site_artifacts.py _site
+
+      - name: Setup Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    needs: build
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

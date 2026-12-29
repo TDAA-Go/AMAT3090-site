@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{{COURSE_CODE}} · {{COURSE_NAME}}</title>
+  <meta name="description" content="{{COURSE_CODE}} {{COURSE_NAME}} — Test-Driven, AI-Assisted weekly learning materials at {{INSTITUTION}}.">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body class="landing">
+  <header>
+    <div class="header-content">
+      <a href="index.html" class="header-title" style="text-decoration:none;border:none;color:inherit;">
+        {{COURSE_CODE}} <span class="header-title-mark">/ {{COURSE_NAME}}</span>
+      </a>
+      <nav class="header-nav">
+        <a href="#materials" class="nav-link active">Materials</a>
+        <a href="student-guide.html" class="nav-link">Student guide</a>
+        <a href="about.html" class="nav-link">About TDAA</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+
+    <section class="hero hero-compact">
+      <div class="hero-eyebrow">
+        <span class="dot"></span>
+        Weekly materials · {{COURSE_CODE}} · {{TERM}}
+      </div>
+      <h1>{{COURSE_NAME}}.</h1>
+      <p class="hero-aux">
+        Instructor: {{INSTRUCTOR}} ({{INSTITUTION}}) · New here? Read the <a href="student-guide.html">student guide</a>,
+        or see <a href="about.html">how the method works</a>.
+      </p>
+    </section>
+
+    <section class="section section-flush" id="materials" aria-label="Weekly materials">
+      <div class="callout" style="margin-top: 0;">
+        <div class="callout-title">Cryochamber voice learning platform</div>
+        Read the weekly sheet and talk through definitions, quantum circuits, simulations, and exercises live with the course voice AI:
+        <a href="{{CRYO_VOICE_URL}}" target="_blank" rel="noopener">Open AMAT 3090 Voice Room →</a>
+      </div>
+
+      <div class="course-docs" aria-label="Course overview documents">
+        <a href="syllabus.html" class="course-doc-card">
+          <span class="course-doc-eyebrow">Official document</span>
+          <span class="course-doc-title">Course Syllabus</span>
+          <span class="course-doc-link">Read PDF →</span>
+        </a>
+        <a href="schedule.html" class="course-doc-card">
+          <span class="course-doc-eyebrow">13-week calendar</span>
+          <span class="course-doc-title">Weekly Schedule</span>
+          <span class="course-doc-link">Read PDF →</span>
+        </a>
+        <a href="course-plan.html" class="course-doc-card">
+          <span class="course-doc-eyebrow">Topics &amp; readings</span>
+          <span class="course-doc-title">Course Plan</span>
+          <span class="course-doc-link">Read PDF →</span>
+        </a>
+      </div>
+
+      <div class="week-grid" id="week-grid"></div>
+    </section>
+
+  </main>
+
+  <footer>
+    <div class="footer-inner">
+      <span class="footer-mark">{{COURSE_CODE}} · {{INSTITUTION}}</span>
+      <span class="footer-text">
+        Built with <a href="https://typst.app" target="_blank">Typst</a>,
+        served by <a href="https://pages.github.com" target="_blank">GitHub Pages</a>,
+        <a href="about.html">TDAA introduction</a>,
+        voice Q&amp;A powered by <a href="https://github.com/GiggleLiu/cryochamber" target="_blank">Cryochamber</a>,
+        scaffolded by <a href="https://github.com/TDAA-Go/TDAA-Go" target="_blank">TDAA-Go</a>.
+      </span>
+    </div>
+  </footer>
+
+  <script>
+    const weekGrid = document.getElementById('week-grid');
+    const pages = {{PAGES_JSON}};
+
+    if (pages.length === 0) {
+      weekGrid.innerHTML = `
+        <div class="empty-state">
+          <span class="empty-state-mark">∅</span>
+          No learning sheets published yet.<br>
+          The first week will appear here once it's built.
+        </div>
+      `;
+    } else {
+      const sessions = {{SESSIONS_JSON}};
+      const now = Date.now();
+      let currentWeek = null;
+      const sessionByWeek = {};
+      sessions.forEach((s) => {
+        const t = Date.parse(s.sessionDatetime || '');
+        if (!Number.isNaN(t) && t <= now) currentWeek = s.week;
+        sessionByWeek[String(s.week)] = s.sessionDatetime;
+      });
+      const formatSessionTime = (value) => {
+        if (!value || value === 'TBD') return '';
+        const date = new Date(value);
+        if (Number.isNaN(date.getTime())) return '';
+        return date.toLocaleString(undefined, {
+          month: 'short',
+          day: 'numeric',
+          hour: '2-digit',
+          minute: '2-digit'
+        });
+      };
+      pages.forEach((page) => {
+        const isCurrent = currentWeek !== null && String(page.weekNum) === String(currentWeek);
+        const sessionLabel = formatSessionTime(sessionByWeek[String(page.weekNum)]);
+        const card = document.createElement('div');
+        card.className = 'week-card' + (isCurrent ? ' week-card-current' : '');
+        const displayTitle = page.title
+          ? page.title.replace(/^Week \d+\s*[-—:]\s*/, '')
+          : 'Learning Sheet';
+        const flag = isCurrent ? '<span class="week-flag">This week</span>' : '';
+        card.innerHTML = `
+          <div class="week-number">${page.weekNum}</div>
+          <div class="week-content">
+            <div class="week-eyebrow">Week ${page.weekNum}${sessionLabel ? ' · ' + sessionLabel : ''} ${flag}</div>
+            <div class="week-title">${displayTitle}</div>
+            <div class="week-links">
+              <a href="${page.file}">Learning Sheet &amp; Exercises</a>
+              <a href="pdfs/${page.pdf}" download>↓ PDF</a>
+            </div>
+          </div>
+        `;
+        weekGrid.appendChild(card);
+      });
+    }
+  </script>
+</body>
+</html>

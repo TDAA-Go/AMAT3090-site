@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Student guide · {{COURSE_CODE}} {{COURSE_NAME}}</title>
+  <meta name="description" content="How to learn AMAT 3090 Quantum Computation with Cryochamber voice Q&amp;A and an AI tutor: read the sheet, simulate &amp; discuss, then verify on the exercises.">
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    /* Copy-to-clipboard button on prompt blocks */
+    main pre { position: relative; }
+    #tutor-skill pre { white-space: pre-wrap; overflow-wrap: anywhere; padding-top: 2.5rem; }
+    .copy-btn {
+      position: absolute;
+      top: 0.5rem;
+      right: 0.5rem;
+      font-family: var(--mono);
+      font-size: 0.6rem;
+      font-weight: 500;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: #e8dcc8;
+      background: rgba(232, 220, 200, 0.10);
+      border: 1px solid rgba(232, 220, 200, 0.30);
+      border-radius: 3px;
+      padding: 0.3rem 0.55rem;
+      line-height: 1;
+      cursor: pointer;
+      opacity: 0.6;
+      transition: opacity 0.15s ease, background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    }
+    main pre:hover .copy-btn, .copy-btn:focus-visible { opacity: 1; }
+    .copy-btn:hover { background: var(--accent); border-color: var(--accent); color: var(--paper); }
+    .copy-btn.copied { background: var(--accent); border-color: var(--accent); color: var(--paper); opacity: 1; }
+    @media (max-width: 720px) { .copy-btn { opacity: 1; } }
+  </style>
+</head>
+<body class="compact">
+  <header>
+    <div class="header-content">
+      <a href="index.html" class="header-title" style="text-decoration:none;border:none;color:inherit;">
+        {{COURSE_CODE}} <span class="header-title-mark">/ {{COURSE_NAME}}</span>
+      </a>
+      <nav class="header-nav">
+        <a href="index.html" class="nav-link">Materials</a>
+        <a href="student-guide.html" class="nav-link active">Student guide</a>
+        <a href="about.html" class="nav-link">About TDAA</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+
+    <section class="hero">
+      <div class="hero-eyebrow">
+        <span class="dot"></span>
+        For students · Learn quantum computation with voice &amp; AI agents
+      </div>
+      <h1>Your AI tutor, <em>set up right</em>.</h1>
+      <p class="hero-subtitle">
+        Each Friday session opens with a 30-minute closed-book test — no AI, no
+        notes — followed by 120 minutes of AI-assisted group learning and 20
+        minutes of discussion. Read the compact learning sheet yourself, talk
+        through hard concepts on the Cryochamber voice platform or simulate small
+        quantum systems with a coding agent, then solve the two exercise pages
+        unaided.
+      </p>
+    </section>
+
+    <nav class="toc">
+      <div class="toc-title">On this page</div>
+      <ol class="toc-list">
+        <li><a href="#voice-room">Cryochamber voice learning room</a></li>
+        <li><a href="#tutor-skill">Download the tutor skill</a></li>
+        <li><a href="#setup"><span class="toc-number">01</span> Read, discuss &amp; simulate, then check yourself</a></li>
+        <li><a href="#habits"><span class="toc-number">02</span> Six tricks that make quantum click</a></li>
+        <li><a href="#faq"><span class="toc-number">03</span> Frequently asked</a></li>
+      </ol>
+    </nav>
+
+    <section class="section" id="voice-room">
+      <header class="section-header">
+        <h2 class="section-title">Talk to the <em>Cryochamber</em> voice room</h2>
+      </header>
+      <p>
+        {{COURSE_CODE}} runs a dedicated Cryochamber voice learning room pre-loaded
+        with every weekly learning sheet, the course schedule, and reference sections
+        from {{TEXTBOOK_INFO}} and Feynman's <em>Lectures on Computation</em>. Bring
+        headphones with a microphone to class, open the invite link on your laptop or
+        phone, and talk through definitions, circuit steps, or sticking points in
+        English or Chinese while visual equation cards appear on screen.
+      </p>
+      <p>
+        <a href="{{CRYO_VOICE_URL}}" target="_blank" rel="noopener" class="cta-btn">
+          Open AMAT 3090 Voice Room <span class="arrow">→</span>
+        </a>
+      </p>
+    </section>
+
+    <section class="section" id="tutor-skill">
+      <header class="section-header">
+        <h2 class="section-title">Set up your <em>text or coding tutor</em></h2>
+      </header>
+      <p>
+        When working in a chat model or coding agent, this instruction file asks
+        your AI to explain a small $2 \times 2$ or 1–2 qubit example first, wait
+        for your own attempt on exercises, and check what you can compute by hand.
+      </p>
+      <p>
+        <a href="skills/tutor/SKILL.md" download="SKILL.md">Download tutor skill (.md)</a>
+        &middot; <a href="skills/tutor/SKILL.md">View the file</a>
+      </p>
+      <ul>
+        <li><strong>Using a chat app?</strong> Expand the instructions below,
+          copy them, paste them into a new chat, and attach this week's learning-sheet PDF.</li>
+        <li><strong>Using an agent with skills (Claude Code, Codex, Cursor)?</strong>
+          Download <code>SKILL.md</code> into your skills folder and ask the agent
+          to use the <code>tutor</code> skill, or ask it to write small Python/NumPy
+          scripts to simulate 2–4 qubit circuits and Trotter steps alongside your hand derivations.</li>
+      </ul>
+      <details>
+        <summary>Read or copy the tutor instructions</summary>
+        <pre><code>{{TUTOR_SKILL}}</code></pre>
+      </details>
+    </section>
+
+    <section class="section" id="setup">
+      <header class="section-header">
+        <span class="section-number">§ 01</span>
+        <h2 class="section-title">Read, discuss &amp; simulate, <em>then check yourself</em></h2>
+      </header>
+
+      <p>
+        Every weekly learning sheet is strictly 5–6 pages: 3–4 pages of reading
+        and worked examples (<code>READ</code> → <code>IN ACTION</code> →
+        upside-down <code>Check yourself</code> boxes) followed by 2 pages of
+        test-aligned <code>Exercises</code> and compact <code>Answers</code>.
+      </p>
+
+      <ol class="steps">
+        <li class="step">
+          <div class="step-title">Grab this week's <em>sheet</em></div>
+          <div class="step-content">
+            <p>
+              Open <a href="index.html#materials">Materials</a>, click this
+              week's sheet, and download or print the PDF. Review the bilingual
+              <strong>New terms (本周新术语)</strong> table on Page 1 so every new
+              technical term is anchored before Part 1 begins.
+            </p>
+          </div>
+        </li>
+
+        <li class="step">
+          <div class="step-title">Read each Part and flip <em>Check yourself</em></div>
+          <div class="step-content">
+            <p>
+              Read <code>1 · READ</code> and trace <code>2 · IN ACTION</code>
+              with pen and paper. Pay special attention to yellow-highlighted
+              sentences — each marks a reusable test or formula you will lift out
+              and apply. Solve the two <strong>Check yourself</strong> questions
+              on paper before flipping the page upside down to check the answers.
+            </p>
+          </div>
+        </li>
+
+        <li class="step">
+          <div class="step-title">Discuss on <em>Cryochamber</em> &amp; simulate in code</div>
+          <div class="step-content">
+            <p>
+              Open the <a href="{{CRYO_VOICE_URL}}" target="_blank" rel="noopener">Cryochamber voice room</a>
+              to ask "why" questions aloud, or open a chat/coding assistant to run
+              quick matrix and state-vector checks:
+            </p>
+            <table class="guide-table">
+              <thead>
+                <tr><th>Tool</th><th>Best used for in {{COURSE_CODE}}</th><th>Open it at</th></tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>Cryochamber Voice</td>
+                  <td>Live bilingual voice Q&amp;A grounded directly in {{COURSE_CODE}} sheets &amp; textbooks</td>
+                  <td><a href="{{CRYO_VOICE_URL}}" target="_blank" rel="noopener">Course Voice Room</a></td>
+                </tr>
+                <tr>
+                  <td>DeepSeek / Kimi / Qwen</td>
+                  <td>Free PDF upload · step-by-step Dirac-notation and matrix derivations</td>
+                  <td><a href="https://chat.deepseek.com" target="_blank">chat.deepseek.com</a> ·
+                      <a href="https://www.kimi.com" target="_blank">kimi.com</a> ·
+                      <a href="https://qwen.ai/qwenchat" target="_blank">qwen.ai</a></td>
+                </tr>
+                <tr>
+                  <td>Claude · ChatGPT · Gemini</td>
+                  <td>Tutoring + Python/NumPy simulation of circuits, Trotter error, VQE, and TEBD</td>
+                  <td><a href="https://claude.ai" target="_blank">claude.ai</a> ·
+                      <a href="https://chatgpt.com" target="_blank">chatgpt.com</a> ·
+                      <a href="https://gemini.google.com" target="_blank">gemini.google.com</a></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </li>
+
+        <li class="step">
+          <div class="step-title">Work the 2-page <em>Exercises</em> unaided</div>
+          <div class="step-content">
+            <p>
+              Pages 4–5 (Week 1) or 5–6 (Weeks 2–12) hold eight structured
+              exercises matching the weekly test's scope and cognitive targets —
+              definitions, circuit tracing, Bloch/SVD calculations, guided proofs,
+              and a challenge problem. Solve each on paper <em>before</em> looking
+              at the compact <strong>Answers</strong> block at the end.
+            </p>
+          </div>
+        </li>
+      </ol>
+
+      <div class="callout">
+        <div class="callout-title">The 10-second self-check</div>
+        <p style="margin-bottom:0;">
+          After any voice call or AI session, ask yourself: <em>if I closed my
+          laptop right now, could I write down the $2 \times 2$ or $4 \times 4$
+          calculation on paper?</em> If not, redo the step by hand immediately.
+        </p>
+      </div>
+    </section>
+
+    <section class="section" id="habits">
+      <header class="section-header">
+        <span class="section-number">§ 02</span>
+        <h2 class="section-title">Six <em>tricks</em> that make quantum click</h2>
+      </header>
+
+      <p>
+        Copy any prompt below and swap in this week's quantum concept. Use AI to
+        build intuition and verify small cases — keep the hand algebra yours for
+        Friday's closed-book gate.
+      </p>
+
+      <ol class="steps">
+        <li class="step">
+          <div class="step-title">Start with the <em>physical &amp; geometric picture</em></div>
+          <div class="step-content">
+            <p>
+              Ask for the picture on the Bloch sphere, circuit wires, or energy
+              levels before diving into indices.
+            </p>
+<pre><code>Before any matrix algebra, explain in plain English why leftover
+garbage on an ancilla qubit destroys quantum interference, and
+what Bennett uncomputation is doing physically. Keep it to 4 sentences.</code></pre>
+          </div>
+        </li>
+
+        <li class="step">
+          <div class="step-title">Trace a <em>minimal 1–2 qubit example</em>, gate by gate</div>
+          <div class="step-content">
+            <p>
+              Have the tutor step through one gate at a time in the computational
+              basis $\{|00\rangle, |01\rangle, |10\rangle, |11\rangle\}$ and pause.
+            </p>
+<pre><code>Walk me through applying (H ⊗ I), then CNOT, then (H ⊗ I) to |10⟩
+one gate at a time. After each gate, write the state and explain
+why amplitudes cancel or fail to cancel, then pause for me.</code></pre>
+          </div>
+        </li>
+
+        <li class="step">
+          <div class="step-title">Try a <em>twin problem</em> — one hint, not the solution</div>
+          <div class="step-content">
+            <p>
+              Right after a worked example, test the exact method on fresh numbers
+              with the tutor holding back the answer.
+            </p>
+<pre><code>Give me a normalized 2-qubit state whose 2x2 amplitude matrix M
+might or might not factor as |u⟩ ⊗ |v⟩. Wait while I compute M†M
+and its singular values; give at most ONE small hint if I stall.</code></pre>
+          </div>
+        </li>
+
+        <li class="step">
+          <div class="step-title">Simulate to <em>see scaling</em>, calculate to prove</div>
+          <div class="step-content">
+            <p>
+              For Weeks 5–12 (Trotterization, Jordan–Wigner, MPS/TEBD, Kraus
+              channels, surface code, hardware decoherence), a 15-line Python
+              script turns formulas into numbers you can inspect.
+            </p>
+<pre><code>Write a 15-line NumPy script comparing exact evolution exp(-i H t)
+against N steps of first-order Trotterization for H = X ⊗ X + h (Z ⊗ I)
+on 2 qubits, and print how the state error scales when N doubles.</code></pre>
+          </div>
+        </li>
+
+        <li class="step">
+          <div class="step-title"><em>Lock it in</em>: connect across weeks</div>
+          <div class="step-content">
+            <p>
+              {{COURSE_CODE}} builds one continuous thread — Week 1's SVD rank
+              becomes Week 7's MPS bond dimension and Week 8's partial trace;
+              Week 5's Trotter error meets Week 11–12's hardware $T_2$ gate error.
+            </p>
+<pre><code>Summarize this Part's highlighted formula in one sentence I can
+recall closed-book, and explain how it connects back to SVD rank
+or Pauli commutators from Week 1.</code></pre>
+          </div>
+        </li>
+
+        <li class="step">
+          <div class="step-title"><em>Sanity-check</em> the AI with unitarity, trace, and signs</div>
+          <div class="step-content">
+            <p>
+              LLMs routinely drop factors of $1/2$ in Bloch angles $\cos(\theta/2)$,
+              forget complex conjugation in $\langle u | v \rangle$, or flip relative
+              phases. Force a concrete invariant check whenever an answer looks slick.
+            </p>
+<pre><code>Check your derivation explicitly: verify ||ψ||² = 1, confirm U†U = I
+on the 2x2 matrix, and check whether Tr(ρ²) and probabilities sum to 1.
+If any check fails, show where the sign or factor of 2 went wrong.</code></pre>
+          </div>
+        </li>
+      </ol>
+    </section>
+
+    <section class="section" id="faq">
+      <header class="section-header">
+        <span class="section-number">§ 03</span>
+        <h2 class="section-title">Frequently <em>asked</em></h2>
+      </header>
+
+      <div class="faq">
+        <details>
+          <summary>How does each Friday's 170-minute class session work?</summary>
+          <div class="faq-answer">
+            <p>
+              Fridays (9:00–11:50 AM, E1-103) run in three blocks:
+              <strong>30 minutes</strong> for the closed-book weekly test on the
+              previous week's sheet (Weeks 2–13; Week 1 uses this slot for
+              orientation), <strong>120 minutes</strong> of AI-assisted group
+              learning using the new learning sheet, coding agents, and the
+              Cryochamber voice platform, and <strong>20 minutes</strong> of
+              whole-class discussion.
+            </p>
+          </div>
+        </details>
+
+        <details>
+          <summary>How are the weekly tests scored and weighted?</summary>
+          <div class="faq-answer">
+            <p>
+              There are 12 closed-book weekly tests in Weeks 2–13 (covering Weeks
+              1–12). Each test is written out of <strong>130 points and capped at
+              100</strong>, and your <strong>highest 8 of 12 scores</strong> count
+              for <strong>30%</strong> of the course grade (there are no make-up
+              tests). The 2-hour closed-book final exam covers Weeks 1–12 and
+              counts for <strong>70%</strong>.
+            </p>
+          </div>
+        </details>
+
+        <details>
+          <summary>Are the voice calls on Cryochamber public to classmates?</summary>
+          <div class="faq-answer">
+            <p>
+              No. The student link opens an isolated Discuss session: your voice
+              conversations and call history are private to your browser token and
+              are not broadcast to other students. You can also use the voice assistant
+              to leave anonymous or named feedback on confusing sections for the
+              instructor.
+            </p>
+          </div>
+        </details>
+
+        <details>
+          <summary>The AI and the learning sheet disagree on a phase or definition — who wins?</summary>
+          <div class="faq-answer">
+            <p>
+              The learning sheet and {{TEXTBOOK_SHORT}} win every time. Chat models
+              often mix $e^{-i\theta Z/2}$ with $e^{+i\theta Z/2}$ or confuse ket/bra
+              conjugation. All weekly tests are strictly aligned to the definitions,
+              conventions, and scope of the weekly learning sheets.
+            </p>
+          </div>
+        </details>
+
+        <details>
+          <summary>Can I use AI during the weekly tests or final exam?</summary>
+          <div class="faq-answer">
+            <p>
+              No — all 12 weekly tests and the 2-hour final exam are strictly
+              closed-book (no AI, notes, books, phones, or internet). AI and
+              Cryochamber voice are wide open during the 120-minute learning block
+              and throughout the week so you arrive at the closed-book gate ready
+              to work independently.
+            </p>
+          </div>
+        </details>
+      </div>
+    </section>
+
+  </main>
+
+  <footer>
+    <div class="footer-inner">
+      <span class="footer-mark">{{COURSE_CODE}} · {{INSTITUTION}}</span>
+      <span class="footer-text">
+        Built with <a href="https://typst.app" target="_blank">Typst</a>,
+        <a href="about.html">TDAA introduction</a>,
+        voice Q&amp;A powered by <a href="https://github.com/GiggleLiu/cryochamber" target="_blank">Cryochamber</a>,
+        scaffolded by <a href="https://github.com/TDAA-Go/TDAA-Go" target="_blank">TDAA-Go</a>.
+      </span>
+    </div>
+  </footer>
+
+  <script>
+  (function () {
+    function fallbackCopy(text) {
+      var ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed';
+      ta.style.top = '-9999px';
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); } catch (e) {}
+      document.body.removeChild(ta);
+    }
+    document.querySelectorAll('main pre').forEach(function (pre) {
+      var code = pre.querySelector('code');
+      if (!code) return;
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'copy-btn';
+      btn.textContent = 'Copy';
+      btn.setAttribute('aria-label', 'Copy prompt to clipboard');
+      btn.addEventListener('click', function () {
+        var text = code.innerText;
+        var ok = function () {
+          btn.textContent = 'Copied';
+          btn.classList.add('copied');
+          setTimeout(function () {
+            btn.textContent = 'Copy';
+            btn.classList.remove('copied');
+          }, 1500);
+        };
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(ok, function () { fallbackCopy(text); ok(); });
+        } else {
+          fallbackCopy(text);
+          ok();
+        }
+      });
+      pre.appendChild(btn);
+    });
+  })();
+  </script>
+</body>
+</html>

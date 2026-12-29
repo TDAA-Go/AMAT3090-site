@@ -1,0 +1,36 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: ["main"]
+
+permissions:
+  contents: read
+
+jobs:
+  fixture-build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout site repo
+        uses: actions/checkout@v4
+
+      - name: Setup Typst
+        uses: typst-community/setup-typst@v4
+        with:
+          typst-version: v0.15.1
+
+      - name: Install CJK fonts
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes --no-install-recommends fonts-noto-cjk
+          typst fonts | grep -F "Noto Serif CJK SC"
+
+      - name: Run unit tests
+        run: python3 -m unittest discover
+
+      - name: Build fixture site
+        run: make build COURSE_SOURCE_DIR=tests/fixtures/course
+
+      - name: Check fixture artifact
+        run: python3 scripts/check_public_site_artifacts.py _site
