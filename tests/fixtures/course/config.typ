@@ -17,8 +17,6 @@
 #let institution      = _cfg.at("institution")
 #let term             = _cfg.at("term", default: "")
 #let zulip-stream     = _cfg.at("zulip-stream", default: "")
-#let site-url         = _cfg.at("site-url", default: "")
-#let cryo-voice-url   = _cfg.at("cryo-voice-url", default: "")
 
 #let _short = _cfg.at("textbook-short", default: "")
 #let textbook-short = if _short == "" { textbook-author } else { _short }

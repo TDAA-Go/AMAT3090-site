@@ -62,8 +62,6 @@ def load_placeholders(cfg_path: Path) -> dict[str, str]:
         "{{TERM}}": esc("term"),
         "{{TEXTBOOK_SHORT}}": short,
         "{{TEXTBOOK_INFO}}": textbook_info,
-        "{{SITE_URL}}": esc("site-url", "https://tdaa-go.github.io/AMAT3090-site/"),
-        "{{CRYO_VOICE_URL}}": esc("cryo-voice-url", "#"),
     }
 
 

@@ -1,4 +1,4 @@
-.PHONY: all build pdfs course-pdfs pages styles assets check-site serve serve-only compile-tests dump-solutions sync-chamber clean watch help
+.PHONY: all build pdfs course-pdfs pages styles assets check-site serve serve-only compile-tests dump-solutions clean watch help
 
 TYPST ?= typst
 SITE_DIR := _site
@@ -116,9 +116,6 @@ dump-solutions: $(TEST_OUT_DIR)
 		"$(TYPST)" compile --root "$$root" --input hide-solution=false "$$file" "$(TEST_OUT_DIR)/$${week}-$${wnum}.test-solution.pdf" || exit $$?; \
 	done
 
-sync-chamber:
-	@./scripts/sync_cryochamber.sh
-
 serve: build
 	@echo "🌐 Starting local server at http://$(HOST):$(SERVE_PORT)"
 	@echo "   Press Ctrl+C to stop"
@@ -151,6 +148,5 @@ help:
 	@echo "  make serve-only       Validate _site/ and serve without rebuilding"
 	@echo "  make compile-tests    Compile closed-book test PDFs to output/tests/"
 	@echo "  make dump-solutions   Compile test answer keys to output/tests/"
-	@echo "  make sync-chamber     Sync public materials mirror for Cryochamber (excludes tests)"
 	@echo "  make check-site       Verify _site/ contains zero private or test artifacts"
 	@echo "  make clean            Remove _site/ and output/tests/"

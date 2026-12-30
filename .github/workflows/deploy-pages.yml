@@ -44,13 +44,6 @@ jobs:
             /coursedesign/schedule.typ
             /coursedesign/syllabus.typ
             /coursedesign/session-schedule.json
-            /.github/templates/
-
-      - name: Sync latest site templates from course source
-        run: |
-          if [ -d "$COURSE_SOURCE_DIR/.github/templates" ]; then
-            cp -r "$COURSE_SOURCE_DIR/.github/templates/." .github/templates/
-          fi
 
       - name: Setup Typst
         uses: typst-community/setup-typst@v4

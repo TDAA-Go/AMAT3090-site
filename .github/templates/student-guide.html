@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Student guide · {{COURSE_CODE}} {{COURSE_NAME}}</title>
-  <meta name="description" content="How to learn AMAT 3090 Quantum Computation with Cryochamber voice Q&amp;A and an AI tutor: read the sheet, simulate &amp; discuss, then verify on the exercises.">
+  <meta name="description" content="How to learn AMAT 3090 Quantum Computation with an AI tutor and coding agents: read the sheet, simulate &amp; discuss, then verify on the exercises.">
   <link rel="stylesheet" href="styles.css">
   <style>
     /* Copy-to-clipboard button on prompt blocks */
@@ -54,7 +54,7 @@
     <section class="hero">
       <div class="hero-eyebrow">
         <span class="dot"></span>
-        For students · Learn quantum computation with voice &amp; AI agents
+        For students · Learn quantum computation with AI tutors &amp; coding agents
       </div>
       <h1>Your AI tutor, <em>set up right</em>.</h1>
       <p class="hero-subtitle">
@@ -62,41 +62,21 @@
         orientation) opens with a 30-minute closed-book test — no AI, no notes —
         followed by 120 minutes of AI-assisted group learning (final-exam
         practice exercises in Week 13) and 20 minutes of discussion. Read the
-        compact learning sheet yourself, talk through hard concepts on the
-        Cryochamber voice platform or simulate small quantum systems with a
-        coding agent, then solve the two exercise pages unaided.
+        compact learning sheet yourself, work through hard concepts and small
+        quantum simulations with your AI tutor or coding agent, then solve the
+        two exercise pages unaided.
       </p>
     </section>
 
     <nav class="toc">
       <div class="toc-title">On this page</div>
       <ol class="toc-list">
-        <li><a href="#voice-room">Cryochamber voice learning room</a></li>
         <li><a href="#tutor-skill">Download the tutor skill</a></li>
         <li><a href="#setup"><span class="toc-number">01</span> Read, discuss &amp; simulate, then check yourself</a></li>
         <li><a href="#habits"><span class="toc-number">02</span> Six tricks that make quantum click</a></li>
         <li><a href="#faq"><span class="toc-number">03</span> Frequently asked</a></li>
       </ol>
     </nav>
-
-    <section class="section" id="voice-room">
-      <header class="section-header">
-        <h2 class="section-title">Talk to the <em>Cryochamber</em> voice room</h2>
-      </header>
-      <p>
-        {{COURSE_CODE}} runs a dedicated Cryochamber voice learning room pre-loaded
-        with every weekly learning sheet, the course schedule, and reference sections
-        from {{TEXTBOOK_INFO}} and Feynman's <em>Lectures on Computation</em>. Bring
-        headphones with a microphone to class, open the invite link on your laptop or
-        phone, and talk through definitions, circuit steps, or sticking points in
-        English or Chinese while visual equation cards appear on screen.
-      </p>
-      <p>
-        <a href="{{CRYO_VOICE_URL}}" target="_blank" rel="noopener" class="cta-btn">
-          Open AMAT 3090 Voice Room <span class="arrow">→</span>
-        </a>
-      </p>
-    </section>
 
     <section class="section" id="tutor-skill">
       <header class="section-header">
@@ -165,11 +145,10 @@
         </li>
 
         <li class="step">
-          <div class="step-title">Discuss on <em>Cryochamber</em> &amp; simulate in code</div>
+          <div class="step-title">Discuss with an <em>AI tutor</em> &amp; simulate in code</div>
           <div class="step-content">
             <p>
-              Open the <a href="{{CRYO_VOICE_URL}}" target="_blank" rel="noopener">Cryochamber voice room</a>
-              to ask "why" questions aloud, or open a chat/coding assistant to run
+              Open a chat or coding assistant to ask "why" questions and run
               quick matrix and state-vector checks:
             </p>
             <table class="guide-table">
@@ -177,11 +156,6 @@
                 <tr><th>Tool</th><th>Best used for in {{COURSE_CODE}}</th><th>Open it at</th></tr>
               </thead>
               <tbody>
-                <tr>
-                  <td>Cryochamber Voice</td>
-                  <td>Live bilingual voice Q&amp;A grounded directly in {{COURSE_CODE}} sheets &amp; textbooks</td>
-                  <td><a href="{{CRYO_VOICE_URL}}" target="_blank" rel="noopener">Course Voice Room</a></td>
-                </tr>
                 <tr>
                   <td>DeepSeek / Kimi / Qwen</td>
                   <td>Free PDF upload · step-by-step Dirac-notation and matrix derivations</td>
@@ -218,7 +192,7 @@
       <div class="callout">
         <div class="callout-title">The 10-second self-check</div>
         <p style="margin-bottom:0;">
-          After any voice call or AI session, ask yourself: <em>if I closed my
+          After any AI session, ask yourself: <em>if I closed my
           laptop right now, could I write down the 2 &times; 2 or 4 &times; 4
           calculation on paper?</em> If not, redo the step by hand immediately.
         </p>
@@ -337,8 +311,8 @@ that Born probabilities sum to 1. Show any sign or factor-of-2 error.</code></pr
               <strong>30 minutes</strong> for the closed-book weekly test on the
               previous week's sheet (Weeks 2–13; Week 1 uses this slot for
               orientation), <strong>120 minutes</strong> of AI-assisted group
-              learning using the weekly learning sheet, coding agents, and the
-              Cryochamber voice platform (in Week 13, after Test 12, this block is
+              learning using the weekly learning sheet, AI tutors, and coding
+              agents (in Week 13, after Test 12, this block is
               dedicated to final-exam practice exercises across Weeks 1–12), and
               <strong>20 minutes</strong> of whole-class discussion and Q&amp;A.
             </p>
@@ -355,22 +329,6 @@ that Born probabilities sum to 1. Show any sign or factor-of-2 error.</code></pr
               for <strong>30%</strong> of the course grade (there are no make-up
               tests). The 2-hour closed-book final exam covers Weeks 1–12 and
               counts for <strong>70%</strong>.
-            </p>
-          </div>
-        </details>
-
-        <details>
-          <summary>How does privacy work on the Cryochamber voice link?</summary>
-          <div class="faq-answer">
-            <p>
-              The link on this website opens a shared class Discuss room
-              (isolated from the instructor's private room chat and background
-              worker, but sharing one class visitor token, so saved call
-              summaries on the shared link are visible to other holders of that
-              class link). Treat the shared link like an open study table — do
-              not share personal details or grades on it. If you want a
-              personal invite link with strictly private call history, ask the
-              instructor for an individual visitor token.
             </p>
           </div>
         </details>
@@ -393,8 +351,8 @@ that Born probabilities sum to 1. Show any sign or factor-of-2 error.</code></pr
           <div class="faq-answer">
             <p>
               No — all 12 weekly tests and the 2-hour final exam are strictly
-              closed-book (no AI, notes, books, phones, or internet). AI and
-              Cryochamber voice are wide open during the 120-minute learning block
+              closed-book (no AI, notes, books, phones, or internet). AI tutors
+              and coding agents are wide open during the 120-minute learning block
               and throughout the week so you arrive at the closed-book gate ready
               to work independently.
             </p>
@@ -411,7 +369,6 @@ that Born probabilities sum to 1. Show any sign or factor-of-2 error.</code></pr
       <span class="footer-text">
         Built with <a href="https://typst.app" target="_blank">Typst</a>,
         <a href="about.html">TDAA introduction</a>,
-        voice Q&amp;A powered by <a href="https://github.com/GiggleLiu/cryochamber" target="_blank">Cryochamber</a>,
         scaffolded by <a href="https://github.com/TDAA-Go/TDAA-Go" target="_blank">TDAA-Go</a>.
       </span>
     </div>
